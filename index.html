@@ -1,0 +1,506 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rolador de Dados RPG Avançado</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: #111827;
+            --text-color: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        /* Área do Dado com Formatos Geométricos Dinâmicos */
+        .dice-display-area {
+            background-color: #07090e;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            min-height: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: relative;
+            margin-bottom: 20px;
+            overflow: hidden;
+            padding: 20px 20px 45px 20px;
+        }
+
+        .dice-shape {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+            text-align: center;
+            width: 70px;
+            height: 70px;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg) scale(1); }
+            20% { transform: translate(-3px, 0px) rotate(-10deg) scale(1.05); }
+            40% { transform: translate(3px, 2px) rotate(10deg) scale(0.95); }
+            60% { transform: translate(-1px, -1px) rotate(0deg) scale(1.02); }
+            80% { transform: translate(1px, 2px) rotate(5deg) scale(0.98); }
+            100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+        }
+
+        .rolling {
+            animation: shake 0.4s infinite;
+        }
+
+        .total-badge {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background-color: rgba(31, 41, 55, 0.9);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            max-width: 90%;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        /* Seletor de Dados */
+        .dice-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .dice-btn {
+            flex: 1;
+            min-width: 60px;
+            background-color: #1f2937;
+            border: 2px solid transparent;
+            color: var(--text-color);
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .dice-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Controles de Quantidade e Modificador */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .input-group input {
+            width: 100%;
+            background-color: #07090e;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .roll-main-btn {
+            width: 100%;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-bottom: 25px;
+        }
+
+        .roll-main-btn:hover {
+            background-color: #2563eb;
+        }
+
+        /* Macros */
+        .section-title {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title button.clear-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 3px 10px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .section-title button.clear-btn:hover {
+            background-color: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        .macro-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .macro-form input {
+            flex: 2;
+            background-color: #07090e;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .macro-form input:nth-child(2) {
+            flex: 1;
+        }
+
+        .macro-form button {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .macro-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+
+        .macro-tag {
+            background-color: #1f2937;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .macro-tag:hover {
+            background-color: #374151;
+        }
+
+        .macro-tag span.delete {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        /* Histórico */
+        .history-box {
+            background-color: #07090e;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .history-item {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🎲 Jogar os Dados</h1>
+        <p class="subtitle">Escolha os dados com formas e cores temáticas.</p>
+
+        <div class="dice-display-area" id="diceDisplayArea">
+            <div id="diceShape" class="dice-shape" style="background-color: #f97316; border-radius: 16px;">20</div>
+            <div class="total-badge" id="totalBadge">Total: 20 + 0 = 20</div>
+        </div>
+
+        <div class="dice-selector">
+            <button class="dice-btn" style="background-color: #10b981;" onclick="selectDice(4, this)">d4</button>
+            <button class="dice-btn" style="background-color: #06b6d4;" onclick="selectDice(6, this)">d6</button>
+            <button class="dice-btn" style="background-color: #8b5cf6;" onclick="selectDice(8, this)">d8</button>
+            <button class="dice-btn" style="background-color: #ec4899;" onclick="selectDice(10, this)">d10</button>
+            <button class="dice-btn" style="background-color: #ef4444;" onclick="selectDice(12, this)">d12</button>
+            <button class="dice-btn active" style="background-color: #f97316; border: 2px solid white;" onclick="selectDice(20, this)">d20</button>
+            <button class="dice-btn" style="background-color: #eab308;" onclick="selectDice(100, this)">d100</button>
+        </div>
+
+        <div class="controls-grid">
+            <div class="input-group">
+                <label>Qtd. Dados</label>
+                <input type="number" id="diceCount" value="1" min="1" max="100">
+            </div>
+            <div class="input-group">
+                <label>Modificador (+/-)</label>
+                <input type="number" id="diceModifier" value="0">
+            </div>
+        </div>
+
+        <button class="roll-main-btn" id="rollBtn" onclick="rollDice()">Rolar (d20)</button>
+
+        <div class="section-title">
+            <span>⚡ Macros de Dados Rápidos</span>
+        </div>
+        <div class="macro-form">
+            <input type="text" id="macroName" placeholder="Nome (ex: Espada Longa)">
+            <input type="text" id="macroFormula" placeholder="Fórmula (ex: 1d8+3)">
+            <button onclick="addMacro()">Adicionar</button>
+        </div>
+        <div class="macro-list" id="macroList"></div>
+
+        <div class="section-title">
+            <span>📜 Histórico de Rolagens</span>
+            <button class="clear-btn" onclick="clearHistory()">Limpar Histórico</button>
+        </div>
+        <div class="history-box" id="historyBox">
+            <div class="history-item">Nenhuma rolagem realizada ainda.</div>
+        </div>
+    </div>
+
+    <script>
+        let currentType = 20;
+        let currentColor = "#f97316";
+        let macros = [
+            { name: "Ataque Espada", formula: "1d20+5" },
+            { name: "Dano Espada", formula: "1d8+3" }
+        ];
+
+        const diceConfig = {
+            4:   { color: "#10b981", radius: "50% 50% 0% 0%" }, 
+            6:   { color: "#06b6d4", radius: "12px" }, 
+            8:   { color: "#8b5cf6", radius: "50%" }, 
+            10:  { color: "#ec4899", radius: "30% 70% 70% 30% / 30% 30% 70% 70%" }, 
+            12:  { color: "#ef4444", radius: "25%" }, 
+            20:  { color: "#f97316", radius: "16px" }, 
+            100: { color: "#eab308", radius: "50%" }  
+        };
+
+        function selectDice(sides, element) {
+            currentType = sides;
+            currentColor = diceConfig[sides].color;
+            
+            document.querySelectorAll('.dice-btn').forEach(btn => {
+                btn.style.border = "2px solid transparent";
+            });
+            element.style.border = "2px solid white";
+
+            document.getElementById('rollBtn').innerText = `Rolar (d${sides})`;
+            
+            const displayArea = document.getElementById('diceDisplayArea');
+            displayArea.innerHTML = `
+                <div id="diceShape" class="dice-shape" style="background-color: ${currentColor}; border-radius: ${diceConfig[sides].radius};">${sides}</div>
+                <div class="total-badge" id="totalBadge">Total: ${sides} + 0 = ${sides}</div>
+            `;
+        }
+
+        function rollDice() {
+            const count = parseInt(document.getElementById('diceCount').value) || 1;
+            const modifier = parseInt(document.getElementById('diceModifier').value) || 0;
+            executeRoll(count, currentType, modifier);
+        }
+
+        function executeRoll(count, sides, modifier) {
+            const displayArea = document.getElementById('diceDisplayArea');
+            
+            displayArea.innerHTML = '';
+            let diceElements = [];
+            
+            for(let i = 0; i < count; i++) {
+                const shapeBox = document.createElement('div');
+                shapeBox.className = 'dice-shape rolling';
+                shapeBox.style.backgroundColor = currentColor;
+                shapeBox.style.borderRadius = diceConfig[sides].radius;
+                shapeBox.innerText = sides;
+                displayArea.appendChild(shapeBox);
+                diceElements.push(shapeBox);
+            }
+
+            const totalBadge = document.createElement('div');
+            totalBadge.className = 'total-badge';
+            totalBadge.id = 'totalBadge';
+            displayArea.appendChild(totalBadge);
+            
+            let counter = 0;
+            const interval = setInterval(() => {
+                diceElements.forEach(el => {
+                    el.innerText = Math.floor(Math.random() * sides) + 1;
+                });
+                counter++;
+                if (counter > 10) {
+                    clearInterval(interval);
+                    
+                    let subtotal = 0;
+                    let rollsDetail = [];
+                    
+                    diceElements.forEach((el) => {
+                        el.classList.remove('rolling');
+                        let r = Math.floor(Math.random() * sides) + 1;
+                        rollsDetail.push(r);
+                        subtotal += r;
+                        el.innerText = r;
+                    });
+
+                    let finalTotal = subtotal + modifier;
+                    let modStr = modifier >= 0 ? `+ ${modifier}` : `- ${Math.abs(modifier)}`;
+                    totalBadge.innerText = `Total: ${subtotal} ${modStr} = ${finalTotal}`;
+                    
+                    addHistory(`${count}d${sides} (${rollsDetail.join(', ')}) ${modifier >= 0 ? '+' : ''}${modifier} ➔ <strong>${finalTotal}</strong> (Total: ${subtotal} ${modStr} = ${finalTotal})`);
+                }
+            }, 40);
+        }
+
+        function addHistory(text) {
+            const historyBox = document.getElementById('historyBox');
+            if (historyBox.innerHTML.includes('Nenhuma rolagem')) {
+                historyBox.innerHTML = '';
+            }
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            item.innerHTML = text;
+            historyBox.prepend(item);
+        }
+
+        function clearHistory() {
+            const historyBox = document.getElementById('historyBox');
+            historyBox.innerHTML = '<div class="history-item">Nenhuma rolagem realizada ainda.</div>';
+        }
+
+        function renderMacros() {
+            const list = document.getElementById('macroList');
+            list.innerHTML = '';
+            macros.forEach((macro, index) => {
+                const tag = document.createElement('div');
+                tag.className = 'macro-tag';
+                tag.innerHTML = `⚡ ${macro.name} (${macro.formula}) <span class="delete" onclick="removeMacro(event, ${index})">✕</span>`;
+                tag.onclick = () => runMacro(macro.formula);
+                list.appendChild(tag);
+            });
+        }
+
+        function addMacro() {
+            const name = document.getElementById('macroName').value;
+            const formula = document.getElementById('macroFormula').value;
+            if(name && formula) {
+                macros.push({ name, formula });
+                document.getElementById('macroName').value = '';
+                document.getElementById('macroFormula').value = '';
+                renderMacros();
+            }
+        }
+
+        function removeMacro(e, index) {
+            e.stopPropagation();
+            macros.splice(index, 1);
+            renderMacros();
+        }
+
+        function runMacro(formula) {
+            const regex = /(\d+)d(\d+)([+-]\d+)?/;
+            const match = formula.match(regex);
+            if(match) {
+                const count = parseInt(match[1]);
+                const sides = parseInt(match[2]);
+                const modifier = match[3] ? parseInt(match[3]) : 0;
+                
+                currentType = sides;
+                document.getElementById('diceCount').value = count;
+                document.getElementById('diceModifier').value = modifier;
+                document.getElementById('rollBtn').innerText = `Rolar (d${sides})`;
+                
+                const buttons = document.querySelectorAll('.dice-btn');
+                buttons.forEach(btn => {
+                    btn.style.border = "2px solid transparent";
+                    if(btn.innerText.trim() === `d${sides}`) {
+                        btn.style.border = "2px solid white";
+                        currentColor = diceConfig[sides].color;
+                    }
+                });
+
+                executeRoll(count, sides, modifier);
+            }
+        }
+
+        renderMacros();
+    </script>
+</body>
+</html>
