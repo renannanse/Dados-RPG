@@ -2,7 +2,6 @@
 
 https://renannanse.github.io/Dados-RPG/
 
-
 Aplicação web avançada para rolagem de dados de RPG. Inclui suporte a múltiplos tipos de dados (d4 a d100), 
 Quantidade personalizada, modificadores, histórico de rolagens e macros rápidas customizáveis para otimizar partidas.
 
